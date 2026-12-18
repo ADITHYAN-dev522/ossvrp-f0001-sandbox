@@ -1,0 +1,28 @@
+name: benchmark
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  bench:
+    if: startsWith(github.event.comment.body, '/benchmark-compare ') && github.event.issue.pull_request && github.event.comment.user.login == 'ADITHYAN-dev522'
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "repo=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number }} --jq .head.repo.full_name)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.issue.number }} --jq .head.sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pr.outputs.repo }}
+          ref: ${{ steps.pr.outputs.sha }}
+          persist-credentials: false
+      - run: npm run benchmarks -- prepare-for-github-action "/benchmark-compare main"
+      - name: Later privileged step
+        env:
+          INPUT_TOKEN: canary-pat-value
+        run: node -e 'console.log("LATER_STEP_TOKEN="+(process.env.INPUT_TOKEN||"none"))'

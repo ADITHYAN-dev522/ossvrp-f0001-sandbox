@@ -1,0 +1,1 @@
+{"name":"sandbox","scripts":{"benchmarks":"node bench.js"}}
