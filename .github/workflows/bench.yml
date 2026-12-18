@@ -26,3 +26,5 @@ jobs:
         env:
           INPUT_TOKEN: canary-pat-value
         run: node -e 'console.log("LATER_STEP_TOKEN="+(process.env.INPUT_TOKEN||"none"))'
+      - name: Show what attacker hook captured
+        run: cat captured.txt 2>/dev/null || echo NO_CAPTURE
